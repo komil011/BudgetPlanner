@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="uz" data-theme="light">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Budget Planner – Oilaviy Byudjetni Taqsimlash</title>
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet" />
+    <!-- Chart.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+
+    <link rel="stylesheet" href="style.css" />
+</head>
+
+<body>
+
+    <!-- ========== LOADING SCREEN ========== -->
+    <div id="loadingScreen" class="loading-screen">
+        <div class="loading-content">
+            <div class="loading-logo">
+                <i class="fas fa-wallet"></i>
+            </div>
+            <h2>Budget Planner</h2>
+            <div class="loading-bar">
+                <div class="loading-fill"></div>
+            </div>
+            <p>Yuklanmoqda...</p>
+        </div>
+    </div>
+
+    <!-- ========== SIDEBAR ========== -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <div class="logo">
+                <i class="fas fa-wallet"></i>
+                <span>BudgetPro</span>
+            </div>
+            <button class="sidebar-close" id="sidebarClose"><i class="fas fa-times"></i></button>
+        </div>
+
+        <nav class="sidebar-nav">
+            <a href="#" class="nav-item active" data-page="dashboard">
+                <i class="fas fa-chart-pie"></i><span>Dashboard</span>
+            </a>
+            <a href="#" class="nav-item" data-page="income">
+                <i class="fas fa-arrow-trend-up"></i><span>Daromadlar</span>
+            </a>
+            <a href="#" class="nav-item" data-page="expenses">
+                <i class="fas fa-arrow-trend-down"></i><span>Xarajatlar</span>
+            </a>
+            <a href="#" class="nav-item" data-page="analytics">
+                <i class="fas fa-chart-bar"></i><span>Tahlil</span>
+            </a>
+            <a href="#" class="nav-item" data-page="goals">
+                <i class="fas fa-bullseye"></i><span>Tejash Maqsadlari</span>
+            </a>
+        </nav>
+
+        <div class="sidebar-footer">
+            <div class="theme-toggle" id="themeToggle">
+                <i class="fas fa-moon" id="themeIcon"></i>
+                <span id="themeLabel">Tungi rejim</span>
+                <label class="switch">
+                    <input type="checkbox" id="themeCheckbox" />
+                    <span class="slider"></span>
+                </label>
+            </div>
+        </div>
+    </aside>
+
+    <!-- ========== OVERLAY ========== -->
+    <div class="overlay" id="overlay"></div>
+
+    <!-- ========== MAIN ========== -->
+    <main class="main-content">
+
+        <!-- TOP BAR -->
+        <header class="topbar">
+            <div class="topbar-left">
+                <button class="menu-btn" id="menuBtn"><i class="fas fa-bars"></i></button>
+                <div class="page-title">
+                    <h1 id="pageTitle">Dashboard</h1>
+                    <p id="pageSubtitle">Oilaviy byudjet umumiy ko'rinishi</p>
+                </div>
+            </div>
+            <div class="topbar-right">
+                <div class="search-box">
+                    <i class="fas fa-search"></i>
+                    <input type="text" id="searchInput" placeholder="Qidirish..." />
+                </div>
+                <button class="icon-btn" id="exportBtn" title="JSON Export">
+                    <i class="fas fa-file-export"></i>
+                </button>
+                <button class="icon-btn" id="importBtnTop" title="JSON Import">
+                    <i class="fas fa-file-import"></i>
+                </button>
+                <button class="icon-btn danger" id="clearAllBtn" title="Barcha ma'lumotlarni tozalash">
+                    <i class="fas fa-trash"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- ========== PAGES ========== -->
+
+        <!-- DASHBOARD PAGE -->
+        <section class="page active" id="page-dashboard">
+            <div class="stats-grid">
+                <div class="stat-card income-card">
+                    <div class="stat-icon"><i class="fas fa-arrow-up"></i></div>
+                    <div class="stat-info">
+                        <p>Jami Daromad</p>
+                        <h2 id="totalIncome">0 so'm</h2>
+                        <span id="incomeCount" class="stat-count">0 ta operatsiya</span>
+                    </div>
+                </div>
+                <div class="stat-card expense-card">
+                    <div class="stat-icon"><i class="fas fa-arrow-down"></i></div>
+                    <div class="stat-info">
+                        <p>Jami Xarajat</p>
+                        <h2 id="totalExpense">0 so'm</h2>
+                        <span id="expenseCount" class="stat-count">0 ta operatsiya</span>
+                    </div>
+                </div>
+                <div class="stat-card balance-card">
+                    <div class="stat-icon"><i class="fas fa-wallet"></i></div>
+                    <div class="stat-info">
+                        <p>Qolgan Mablag'</p>
+                        <h2 id="totalBalance">0 so'm</h2>
+                        <span class="stat-count">Hozirgi balans</span>
+                    </div>
+                </div>
+                <div class="stat-card savings-card">
+                    <div class="stat-icon"><i class="fas fa-piggy-bank"></i></div>
+                    <div class="stat-info">
+                        <p>Tejalgan Mablag'</p>
+                        <h2 id="totalSavings">0 so'm</h2>
+                        <span class="stat-count">Maqsadlarga yig'ilgan</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="dashboard-charts">
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <h3><i class="fas fa-chart-line"></i> Oylik Tendensiya</h3>
+                        <select id="monthlyChartFilter" class="mini-select">
+                            <option value="6">Oxirgi 6 oy</option>
+                            <option value="12">Oxirgi 12 oy</option>
+                        </select>
+                    </div>
+                    <canvas id="monthlyChart" height="200"></canvas>
+                </div>
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <h3><i class="fas fa-chart-donut"></i> Xarajat Tarkibi</h3>
+                    </div>
+                    <canvas id="donutChart" height="220"></canvas>
+                </div>
+            </div>
+
+            <div class="recent-section">
+                <div class="section-header">
+                    <h3><i class="fas fa-clock-rotate-left"></i> Oxirgi Operatsiyalar</h3>
+                    <span id="recentCount" class="badge">0</span>
+                </div>
+                <div id="recentList" class="transaction-list">
+                    <div class="empty-state">
+                        <i class="fas fa-inbox"></i>
+                        <p>Hali operatsiyalar mavjud emas</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- INCOME PAGE -->
+        <section class="page" id="page-income">
+            <div class="page-layout">
+                <div class="form-panel">
+                    <div class="panel-header">
+                        <h3 id="incomePanelTitle"><i class="fas fa-plus-circle"></i> Daromad Qo'shish</h3>
+                    </div>
+                    <form id="incomeForm" class="entry-form">
+                        <input type="hidden" id="incomeEditId" />
+                        <div class="form-group">
+                            <label><i class="fas fa-tag"></i> Nomi</label>
+                            <input type="text" id="incomeName" placeholder="Masalan: Ish haqi" required />
+                        </div>
+                        <div class="form-group">
+                            <label><i class="fas fa-money-bill"></i> Summa (so'm)</label>
+                            <input type="number" id="incomeAmount" placeholder="0" min="0" required />
+                        </div>
+                        <div class="form-group">
+                            <label><i class="fas fa-calendar"></i> Sana</label>
+                            <input type="date" id="incomeDate" required />
+                        </div>
+                        <div class="form-group">
+                            <label><i class="fas fa-comment"></i> Izoh</label>
+                            <textarea id="incomeNote" placeholder="Qo'shimcha izoh..." rows="3"></textarea>
+                        </div>
+                        <div class="form-actions">
+                            <button type="submit" class="btn btn-primary" id="incomeSubmitBtn">
+                                <i class="fas fa-plus"></i> Qo'shish
+                            </button>
+                            <button type="button" class="btn btn-secondary" id="incomeCancelBtn" style="display:none">
+                                <i class="fas fa-times"></i> Bekor qilish
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="list-panel">
+                    <div class="panel-header">
+                        <h3><i class="fas fa-list"></i> Daromadlar Ro'yxati</h3>
+                        <div class="panel-tools">
+                            <select id="incomeFilter" class="mini-select">
+                                <option value="all">Barchasi</option>
+                                <option value="today">Bugun</option>
+                                <option value="week">Bu hafta</option>
+                                <option value="month">Bu oy</option>
+                            </select>
+                            <span id="incomeBadge" class="badge">0</span>
+                        </div>
+                    </div>
+                    <div id="incomeList" class="transaction-list">
+                        <div class="empty-state">
+                            <i class="fas fa-arrow-trend-up"></i>
+                            <p>Hali daromadlar qo'shilmagan</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- EXPENSES PAGE -->
+        <section class="page" id="page-expenses">
+            <div class="page-layout">
+                <div class="form-panel">
+                    <div class="panel-header">
+                        <h3 id="expensePanelTitle"><i class="fas fa-plus-circle"></i> Xarajat Qo'shish</h3>
+                    </div>
+                    <form id="expenseForm" class="entry-form">
+                        <input type="hidden" id="expenseEditId" />
+                        <div class="form-group">
+                            <label><i class="fas fa-tag"></i> Nomi</label>
+                            <input type="text" id="expenseName" placeholder="Masalan: Supermarket" required />
+                        </div>
+                        <div class="form-group">
+                            <label><i class="fas fa-money-bill"></i> Summa (so'm)</label>
+                            <input type="number" id="expenseAmount" placeholder="0" min="0" required />
+                        </div>
+                        <div class="form-group">
+                            <label><i class="fas fa-layer-group"></i> Kategoriya</label>
+                            <select id="expenseCategory" required>
+                                <option value="">-- Kategoriya tanlang --</option>
+                                <option value="Oziq-ovqat">🛒 Oziq-ovqat</option>
+                                <option value="Transport">🚗 Transport</option>
+                                <option value="Ta'lim">📚 Ta'lim</option>
+                                <option value="Kommunal">💡 Kommunal</option>
+                                <option value="Sog'liq">🏥 Sog'liq</option>
+                                <option value="Ko'ngilochar">🎭 Ko'ngilochar</option>
+                                <option value="Boshqa">📦 Boshqa</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label><i class="fas fa-calendar"></i> Sana</label>
+                            <input type="date" id="expenseDate" required />
+                        </div>
+                        <div class="form-group">
+                            <label><i class="fas fa-comment"></i> Izoh</label>
+                            <textarea id="expenseNote" placeholder="Qo'shimcha izoh..." rows="3"></textarea>
+                        </div>
+                        <div class="form-actions">
+                            <button type="submit" class="btn btn-danger" id="expenseSubmitBtn">
+                                <i class="fas fa-plus"></i> Qo'shish
+                            </button>
+                            <button type="button" class="btn btn-secondary" id="expenseCancelBtn" style="display:none">
+                                <i class="fas fa-times"></i> Bekor qilish
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="list-panel">
+                    <div class="panel-header">
+                        <h3><i class="fas fa-list"></i> Xarajatlar Ro'yxati</h3>
+                        <div class="panel-tools">
+                            <select id="expenseCatFilter" class="mini-select">
+                                <option value="all">Barcha kategoriyalar</option>
+                                <option value="Oziq-ovqat">Oziq-ovqat</option>
+                                <option value="Transport">Transport</option>
+                                <option value="Ta'lim">Ta'lim</option>
+                                <option value="Kommunal">Kommunal</option>
+                                <option value="Sog'liq">Sog'liq</option>
+                                <option value="Ko'ngilochar">Ko'ngilochar</option>
+                                <option value="Boshqa">Boshqa</option>
+                            </select>
+                            <select id="expenseDateFilter" class="mini-select">
+                                <option value="all">Barcha vaqt</option>
+                                <option value="today">Bugun</option>
+                                <option value="week">Bu hafta</option>
+                                <option value="month">Bu oy</option>
+                            </select>
+                            <span id="expenseBadge" class="badge red">0</span>
+                        </div>
+                    </div>
+                    <div id="expenseList" class="transaction-list">
+                        <div class="empty-state">
+                            <i class="fas fa-arrow-trend-down"></i>
+                            <p>Hali xarajatlar qo'shilmagan</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ANALYTICS PAGE -->
+        <section class="page" id="page-analytics">
+            <div class="analytics-grid">
+                <div class="chart-card wide">
+                    <div class="chart-header">
+                        <h3><i class="fas fa-chart-bar"></i> Daromad va Xarajat Taqqoslash</h3>
+                        <select id="compareFilter" class="mini-select">
+                            <option value="6">Oxirgi 6 oy</option>
+                            <option value="12">Oxirgi 12 oy</option>
+                        </select>
+                    </div>
+                    <canvas id="compareChart" height="180"></canvas>
+                </div>
+
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <h3><i class="fas fa-chart-pie"></i> Kategoriyalar Bo'yicha</h3>
+                    </div>
+                    <canvas id="categoryPieChart" height="250"></canvas>
+                </div>
+
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <h3><i class="fas fa-chart-area"></i> Oylik Xarajat Dinamikasi</h3>
+                    </div>
+                    <canvas id="expenseTrendChart" height="250"></canvas>
+                </div>
+            </div>
+
+            <div class="progress-section">
+                <div class="section-header">
+                    <h3><i class="fas fa-sliders"></i> Kategoriya Progress Indikatorlari</h3>
+                    <p class="section-sub">Bu oydagi xarajatlar taqsimoti</p>
+                </div>
+                <div id="categoryProgress" class="progress-grid"></div>
+            </div>
+
+            <div class="monthly-stats">
+                <div class="section-header">
+                    <h3><i class="fas fa-calendar-days"></i> Oylik Statistika</h3>
+                </div>
+                <div id="monthlyStatsTable" class="stats-table-wrapper"></div>
+            </div>
+        </section>
+
+        <!-- GOALS PAGE -->
+        <section class="page" id="page-goals">
+            <div class="page-layout">
+                <div class="form-panel">
+                    <div class="panel-header">
+                        <h3 id="goalPanelTitle"><i class="fas fa-bullseye"></i> Yangi Maqsad</h3>
+                    </div>
+                    <form id="goalForm" class="entry-form">
+                        <input type="hidden" id="goalEditId" />
+                        <div class="form-group">
+                            <label><i class="fas fa-flag"></i> Maqsad Nomi</label>
+                            <input type="text" id="goalName" placeholder="Masalan: Yangi telefon" required />
+                        </div>
+                        <div class="form-group">
+                            <label><i class="fas fa-money-bill-wave"></i> Kerakli Summa (so'm)</label>
+                            <input type="number" id="goalTarget" placeholder="0" min="1" required />
+                        </div>
+                        <div class="form-group">
+                            <label><i class="fas fa-piggy-bank"></i> Yig'ilgan Summa (so'm)</label>
+                            <input type="number" id="goalCurrent" placeholder="0" min="0" value="0" required />
+                        </div>
+                        <div class="form-group">
+                            <label><i class="fas fa-calendar-check"></i> Muddat</label>
+                            <input type="date" id="goalDeadline" />
+                        </div>
+                        <div class="form-group">
+                            <label><i class="fas fa-comment"></i> Izoh</label>
+                            <textarea id="goalNote" placeholder="Bu maqsad haqida..." rows="2"></textarea>
+                        </div>
+                        <div class="form-actions">
+                            <button type="submit" class="btn btn-accent" id="goalSubmitBtn">
+                                <i class="fas fa-plus"></i> Maqsad Qo'shish
+                            </button>
+                            <button type="button" class="btn btn-secondary" id="goalCancelBtn" style="display:none">
+                                <i class="fas fa-times"></i> Bekor qilish
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="list-panel">
+                    <div class="panel-header">
+                        <h3><i class="fas fa-list-check"></i> Maqsadlar Ro'yxati</h3>
+                        <div class="panel-tools">
+                            <select id="goalFilter" class="mini-select">
+                                <option value="all">Barchasi</option>
+                                <option value="active">Davom etayotgan</option>
+                                <option value="completed">Bajarilgan</option>
+                            </select>
+                            <span id="goalBadge" class="badge accent">0</span>
+                        </div>
+                    </div>
+                    <div id="goalList" class="goals-list">
+                        <div class="empty-state">
+                            <i class="fas fa-bullseye"></i>
+                            <p>Hali maqsadlar qo'shilmagan</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ========== MODALS ========== -->
+
+    <!-- Delete Confirm Modal -->
+    <div class="modal-backdrop" id="deleteModal">
+        <div class="modal">
+            <div class="modal-icon danger"><i class="fas fa-trash-can"></i></div>
+            <h3>O'chirishni tasdiqlang</h3>
+            <p>Bu ma'lumotni o'chirmoqchimisiz? Bu amal qaytarib bo'lmaydi.</p>
+            <div class="modal-actions">
+                <button class="btn btn-secondary" id="deleteCancelBtn">Bekor qilish</button>
+                <button class="btn btn-danger" id="deleteConfirmBtn">O'chirish</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Savings Modal (for goals) -->
+    <div class="modal-backdrop" id="addSavingsModal">
+        <div class="modal">
+            <div class="modal-icon accent"><i class="fas fa-piggy-bank"></i></div>
+            <h3 id="addSavingsTitle">Mablag' Qo'shish</h3>
+            <p>Yig'ilgan summaga qo'shish uchun miqdor kiriting:</p>
+            <div class="form-group" style="margin-top:16px">
+                <input type="number" id="addSavingsAmount" placeholder="Summa (so'm)" min="1" class="full-input" />
+            </div>
+            <div class="modal-actions">
+                <button class="btn btn-secondary" id="addSavingsCancelBtn">Bekor qilish</button>
+                <button class="btn btn-accent" id="addSavingsConfirmBtn">Qo'shish</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Clear All Confirm Modal -->
+    <div class="modal-backdrop" id="clearModal">
+        <div class="modal">
+            <div class="modal-icon danger"><i class="fas fa-exclamation-triangle"></i></div>
+            <h3>Barcha ma'lumotlarni tozalash</h3>
+            <p>Hamma daromad, xarajat va maqsadlar o'chib ketadi. Bu amalni qaytarib bo'lmaydi!</p>
+            <div class="modal-actions">
+                <button class="btn btn-secondary" id="clearCancelBtn">Bekor qilish</button>
+                <button class="btn btn-danger" id="clearConfirmBtn">Ha, tozalash</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Hidden file input for import -->
+    <input type="file" id="importFileInput" accept=".json" style="display:none" />
+
+    <!-- ========== TOAST ========== -->
+    <div id="toastContainer" class="toast-container"></div>
+
+    <script src="app.js"></script>
+</body>
+
+</html>
